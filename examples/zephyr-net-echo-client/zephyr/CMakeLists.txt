@@ -28,6 +28,6 @@ set(gen_dir ${ZEPHYR_BINARY_DIR}/include/generated/)
 
 generate_inc_file_for_target(
     app
-    src/echo-apps-cert.der
+    ../src/echo-apps-cert.der
     ${gen_dir}/echo-apps-cert.der.inc
     )
