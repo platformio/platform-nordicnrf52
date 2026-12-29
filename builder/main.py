@@ -278,6 +278,7 @@ target_size = env.AddPlatformTarget(
 #
 
 debug_tools = env.BoardConfig().get("debug.tools", {})
+upload_source = target_firm
 upload_actions = []
 
 if upload_protocol == "mbed":
@@ -391,6 +392,31 @@ elif upload_protocol.startswith("jlink"):
     )
     upload_actions = [env.VerboseAction("$UPLOADCMD", "Uploading $SOURCE")]
 
+elif upload_protocol == "renode":
+    renode_tool = env.BoardConfig().get("debug.tools", {}).get(upload_protocol)
+    if not renode_tool:
+        sys.stderr.write(
+            "Error: Renode is not configured for the board `%s`\n" % env.subst("$BOARD"))
+        env.Exit(1)
+
+    def _renode_elf_path(env, source):
+        # Renode needs a backslash before a space in a path
+        return source[0].get_abspath().replace(" ", "\\ ")
+
+    env.Replace(
+        __renode_elf_path=_renode_elf_path,
+        UPLOADER="renode",
+        # the same arguments as for debugging, without the GDB server at the end
+        UPLOADERFLAGS=renode_tool.get("server").get("arguments", [])[:-2],
+        UPLOADCMD='$UPLOADER $UPLOADERFLAGS '
+        '-e "sysbus LoadELF @${__renode_elf_path(__env__, SOURCES)}" -e start'
+    )
+    upload_source = target_elf
+    upload_actions = [
+        env.VerboseAction(
+            "$UPLOADCMD", "Running $SOURCE in Renode (press Ctrl+C to stop)")
+    ]
+
 elif upload_protocol in debug_tools:
     openocd_args = [
         "-d%d" % (2 if int(ARGUMENTS.get("PIOVERBOSE", 0)) else 1)
@@ -423,7 +449,7 @@ elif upload_protocol == "custom":
 else:
     sys.stderr.write("Warning! Unknown upload protocol %s\n" % upload_protocol)
 
-env.AddPlatformTarget("upload", target_firm, upload_actions, "Upload")
+env.AddPlatformTarget("upload", upload_source, upload_actions, "Upload")
 
 
 #

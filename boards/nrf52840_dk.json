@@ -25,6 +25,7 @@
       "cmsis-dap",
       "jlink"
     ],
+    "renode_machine": "nrf52840_dk.resc",
     "svd_path": "nrf52840.svd"
   },
   "frameworks": [

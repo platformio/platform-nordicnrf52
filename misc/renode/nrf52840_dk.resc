@@ -1,0 +1,22 @@
+:name: Nordic nRF52840 DK
+:description: Prints the serial port of the USB cable (UART0) in the terminal.
+
+$name?="nrf52840_dk"
+
+# Show warnings and errors of the simulator, but not its start messages
+logLevel 2
+
+using sysbus
+mach create $name
+machine LoadPlatformDescription @platforms/boards/nrf52840dk_nrf52840.repl
+
+# Registers that the model does not have. Firmware uses them at start, so do not report them
+sysbus SilenceRange <0x10000000 0x2000> # FICR and UICR, chip information
+sysbus SilenceRange <0x4001E540 0x4> # instruction cache
+logLevel 3 sysbus.nvic
+logLevel 3 sysbus.clock
+logLevel 3 sysbus.rtc1
+
+logLevel 1 sysbus.uart0
+showAnalyzer "serial" sysbus.uart0 Antmicro.Renode.Analyzers.LoggingUartAnalyzer
+serial TimestampFormat Virtual
