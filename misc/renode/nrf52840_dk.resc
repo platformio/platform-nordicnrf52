@@ -3,12 +3,14 @@
 
 $name?="nrf52840_dk"
 
-# Show warnings and errors of the simulator, but not its start messages
-logLevel 2
-
 using sysbus
 mach create $name
 machine LoadPlatformDescription @platforms/boards/nrf52840dk_nrf52840.repl
+
+# Fewer start messages. Do not set the level for everything: PlatformIO waits for the
+# message "GDB server with all CPUs started" before it starts to debug
+logLevel 2 sysbus
+logLevel 2 sysbus.cpu
 
 # Registers that the model does not have. Firmware uses them at start, so do not report them
 sysbus SilenceRange <0x10000000 0x2000> # FICR and UICR, chip information
